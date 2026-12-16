@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سُفرة — إدارة مخزن المطعم</title>
+<meta name="claude:search" content="منصة عربية لإدارة مخزن ومشتريات المطاعم: أوامر شراء وموردون واستلام ومخزون وسحب للمطبخ وتقارير. تصميم أخضر من اليمين لليسار، ببيانات تجريبية.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#fff;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--main:#2457e6;--soft:#eef3ff;--warn:#b26a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Tajawal,system-ui,sans-serif;display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+nav{background:var(--card);border-inline-end:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:4px}
+nav b{font-size:26px;font-weight:800;color:var(--main);margin-bottom:8px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:disabled{opacity:.4}.p{background:var(--main);border-color:var(--main);color:#fff}
+nav button{border:0;text-align:start;white-space:nowrap}nav button.on{background:var(--soft);color:var(--main);font-weight:800}
+main{padding:18px;min-width:0}header{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}h1{margin:0;font-size:24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:14px 0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.c strong{display:block;font-size:24px}
+small{color:var(--mute);display:block}
+.t{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:14px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.tag{background:var(--soft);color:var(--main);border-radius:20px;padding:2px 10px}.w{color:var(--warn)}
+.q{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(520px,94vw)}
+nav small{margin:10px 12px 2px}#menu{display:none}.cat{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+.cart{position:sticky;top:10px;margin-top:14px}.cart .q{border-bottom:1px solid var(--line)}
+dialog{margin:0;margin-inline-start:auto;height:100%;max-height:100%;border-radius:0;overflow:auto}
+@media(max-width:700px){body{display:block}#menu{display:inline-block}nav{position:fixed;inset:0 0 0 auto;width:220px;z-index:5;overflow:auto;display:none;padding-top:calc(14px + env(safe-area-inset-top,0px))}nav.open{display:flex}.cat{display:block}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main><header><button id="menu" aria-label="القائمة" onclick="$('nav').classList.toggle('open')">☰</button><h1 id="h"></h1><select id="br" aria-label="الفرع"><option value="">كل الفروع</option><option>فرع المنصور</option><option>فرع الكرادة</option></select></header><div id="v"></div></main>
+<dialog id="d"></dialog>
+<script>
+const S=[['مخازن الرافدين',[['طحين خبز','كيس 25 كغ',34000],['طحينة','سطل 10 كغ',60000],['عدس أحمر','كيس 25 كغ',52000],['خل أبيض','كرتون 4×5 لتر',11000],['خميرة فورية','كرتون 10×500غ',21000]]],['خضار دجلة',[['بصل أصفر','كيس 20 كغ',14000],['باذنجان','صندوق 10 كغ',9000],['بقدونس','صندوق 3 كغ',6000]]],['بهارات الشورجة',[['سماق','كيس 5 كغ',45000],['هيل أخضر','علبة 1 كغ',32000],['زعتر','كيس 5 كغ',28000]]],['لحوم الفرات',[['لحم مفروم','كرتون 5 كغ',62000],['صدور دجاج','كرتون 10 كغ',55000]]]];
+let D={o:[{n:1,s:0,br:'فرع المنصور',st:'وصل',d:Date.now()-3e8,l:[[0,4],[1,2]]},{n:2,s:1,br:'فرع الكرادة',st:'معلق',d:Date.now(),l:[[0,3],[1,2]]}],m:[]};
+async function save(){try{const r=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:ver,data:D})});const j=await r.json();if(r.status===409){D=j.data;ver=j.v;draw();alert('تغيرت البيانات من جهاز آخر، أعد العملية')}else if(r.ok)ver=j.v;else alert('لم يتم الحفظ')}catch(e){alert('لا يوجد اتصال بالخادم، لم يتم الحفظ')}}
+async function sync(){try{const j=await(await fetch('/api/data')).json();if(j.v>ver){D=j.data;ver=j.v;draw()}}catch(e){}}
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString('en')+' د.ع';
+const P=['الرئيسية','أوامر الشراء','الاستلام','الموردون','المنتجات','المخزون','السحب والإرجاع','التقارير','المساعد'];
+let pg=P[0],sup=null,cart={},chat=[],rs='',ver=0;
+const br=()=>$('br').value;
+const orders=()=>D.o.filter(o=>!br()||o.br===br());
+const total=o=>o.l.reduce((a,[i,q])=>a+S[o.s][1][i][2]*q,0);
+const items=()=>S.flatMap(([s,l])=>l.map(([n,pk,pr])=>({s,n,pk,pr})));
+const got=n=>orders().filter(o=>o.st==='وصل').reduce((a,o)=>a+o.l.reduce((b,[i,q])=>b+(S[o.s][1][i][0]===n?q:0),0),0);
+const moved=n=>D.m.filter(m=>m.n===n&&(!br()||m.br===br())).reduce((a,m)=>a+m.q,0);
+const table=(h,r)=>`<div class="t"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">لا توجد سجلات بعد</td></tr>`}</table></div>`;
+const cards=a=>`<div class="g">${a.map(([k,v])=>`<div class="c"><small>${k}</small><strong>${v}</strong></div>`).join('')}</div>`;
+const olist=l=>table(['الرقم','المورد','الفرع','الحالة','المبلغ',''],l.map(o=>[`PO-${o.n}`,S[o.s][0],o.br,`<span class="tag">${o.st}</span>`,f(total(o)),`<button onclick="show(${o.n})">عرض</button>`]));
+const V={
+'الرئيسية':()=>cards([['أوامر الشراء',orders().length],['بانتظار الاستلام',orders().filter(o=>o.st==='معلق').length],['قيمة المستلم',f(orders().filter(o=>o.st==='وصل').reduce((a,o)=>a+total(o),0))]])+olist(orders().slice(-5).reverse()),
+'أوامر الشراء':()=>sup===null?`<p><button class="p" onclick="sup=-1;draw()">إنشاء أمر شراء</button></p>`+olist([...orders()].reverse()):sup<0?`<p>اختر المورد</p><div class="g">${S.map((s,i)=>`<button class="c" onclick="sup=${i};cart={};draw()">${s[0]}<small>${s[1].length} أصناف</small></button>`).join('')}</div>`:`<p><button onclick="sup=null;draw()">إلغاء</button> ${S[sup][0]}</p><div class="cat"><div><input aria-label="بحث" placeholder="ابحث في الكتالوج" oninput="for(const c of this.nextElementSibling.children)c.hidden=!c.textContent.includes(this.value)"><div class="g">${S[sup][1].map(([n,pk,pr],i)=>`<div class="c"><b>${n}</b><small>${pk}</small>${f(pr)}<div class="q"><button class="p" aria-label="زيادة" onclick="qty(${i},1)">+</button>${cart[i]||0}<button aria-label="إنقاص" onclick="qty(${i},-1)">−</button></div></div>`).join('')}</div></div><aside class="c cart"><b>في هذا الطلب</b>${S[sup][1].map(([n,,pr],i)=>cart[i]?`<div class="q"><span>${n} × ${cart[i]}</span><span>${f(pr*cart[i])}</span></div>`:'').join('')||'<small>لم تتم إضافة أي منتج بعد</small>'}<br>الإجمالي المتوقع<strong>${f(total({s:sup,l:Object.entries(cart)}))}</strong><button class="p" onclick="send()" ${Object.values(cart).some(q=>q)?'':'disabled'}>إرسال إلى المورد</button></aside></div>`,
+'الاستلام':()=>`<div class="g">${orders().filter(o=>o.st==='معلق').map(o=>`<div class="c"><b>${S[o.s][0]}</b><small>PO-${o.n}، ${o.br}، أصناف: ${o.l.length}</small><button class="p" onclick="recv(${o.n})">تأكيد الاستلام</button></div>`).join('')||'<p>لا توجد طلبات بانتظار الاستلام.</p>'}</div>`,
+'الموردون':()=>table(['المورد','عدد الأصناف'],S.map(s=>[s[0],s[1].length])),
+'المنتجات':()=>table(['الصنف','العبوة','السعر','المورد'],items().map(x=>[x.n,x.pk,f(x.pr),x.s])),
+'المخزون':()=>table(['الصنف','الرصيد (عبوات)','الحالة'],items().map(x=>{const q=got(x.n)-moved(x.n);return[x.n,q,q>1?'متوفر':'<span class="w">منخفض</span>']})),
+'السحب والإرجاع':()=>`<div class="c" style="margin-top:14px">${br()?`<select id="it" aria-label="الصنف">${items().map(x=>`<option>${x.n}</option>`).join('')}</select> <input id="qn" type="number" min="1" value="1" aria-label="الكمية" style="width:80px"> <button class="p" onclick="move(1)">سحب للمطبخ</button> <button onclick="move(-1)">إرجاع</button> <small id="msg"></small>`:'اختر فرعاً من الأعلى لتسجيل حركة.'}</div>`+table(['التاريخ','الصنف','الفرع','النوع','الكمية'],D.m.filter(m=>!br()||m.br===br()).reverse().map(m=>[new Date(m.d).toLocaleDateString('en-GB'),m.n,m.br,m.q>0?'سحب':'إرجاع',Math.abs(m.q)])),
+'التقارير':()=>{const l=items().filter(x=>got(x.n)&&(!rs||x.s===rs));return `<p><select aria-label="المورد" onchange="rs=this.value;draw()"><option value="">كل الموردين</option>${S.map(([n])=>`<option ${n===rs?'selected':''}>${n}</option>`).join('')}</select></p>`+cards([['الأصناف',l.length],['الكمية',l.reduce((a,x)=>a+got(x.n),0)],['القيمة',f(l.reduce((a,x)=>a+got(x.n)*x.pr,0))]])+table(['المورد','الصنف','المستلم','القيمة'],l.map(x=>[x.s,x.n,got(x.n),f(got(x.n)*x.pr)]))},
+'المساعد':()=>`<p>اسأل عن استهلاك صنف خلال آخر 30 يوماً، مثل: كم استخدمنا من طحين خبز؟</p>${chat.map(c=>`<div class="c" style="margin-bottom:8px">${c}</div>`).join('')}<input id="ask" aria-label="سؤالك" placeholder="اكتب سؤالك" onkeydown="if(event.key==='Enter')ask()"> <button class="p" onclick="ask()">إرسال</button>`};
+function draw(){$('nav').innerHTML='<b>سُفرة</b>'+P.map(p=>({'أوامر الشراء':'<small>المشتريات</small>','المنتجات':'<small>المخزن</small>','التقارير':'<small>المتابعة</small>'}[p]||'')+`<button class="${p===pg?'on':''}" onclick="pg='${p}';sup=null;$('nav').classList.remove('open');draw()">${p}</button>`).join('');$('h').textContent=pg;$('v').innerHTML=V[pg]()}
+function qty(i,n){cart[i]=Math.max(0,(cart[i]||0)+n);draw()}
+function send(){D.o.push({n:D.o.length+1,s:sup,br:br()||'فرع المنصور',st:'معلق',d:Date.now(),l:Object.entries(cart).filter(x=>x[1]).map(([i,q])=>[+i,q])});sup=null;save();draw()}
+function recv(n){D.o.find(o=>o.n===n).st='وصل';save();draw()}
+function show(n){const o=D.o.find(o=>o.n===n);$('d').innerHTML=`<b>PO-${n}</b> <span class="tag">${o.st}</span>${table(['الصنف','الكمية','المبلغ'],o.l.map(([i,q])=>{const[a,,p]=S[o.s][1][i];return[a,q,f(p*q)]}))}<p>الإجمالي: <b>${f(total(o))}</b></p><form method="dialog"><button>إغلاق</button></form>`;$('d').showModal()}
+function move(k){const n=$('it').value,q=Math.floor(+$('qn').value),have=got(n)-moved(n),out=moved(n);if(!(q>0)||(k>0?q>have:q>out)){$('msg').textContent=k>0?'الكمية أكبر من الرصيد: '+have:'الكمية أكبر من المسحوب: '+out;return}D.m.push({n,q:q*k,br:br(),d:Date.now()});save();draw()}
+function ask(){const t=$('ask').value.trim();if(!t)return;const x=items().find(x=>t.includes(x.n)),safe=t.replace(/[&<>]/g,c=>'&#'+c.charCodeAt()+';');const used=x&&D.m.filter(m=>m.n===x.n&&m.d>Date.now()-2592e6&&(!br()||m.br===br())).reduce((a,m)=>a+m.q,0);chat.push(safe,x?`صافي استهلاك ${x.n} خلال 30 يوماً: ${used} عبوة.`:'لم أتعرف على الصنف. اكتب اسمه كما يظهر في صفحة المنتجات.');draw()}
+$('br').onchange=draw;draw();sync();setInterval(sync,5000);
+</script>
+<style>
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f141c;--card:#18202b;--ink:#eef2f7;--mute:#9aa6b6;--line:#2b3645;--soft:#1d2a4a;--main:#4d7cff}
+.big{display:block;width:100%;margin-top:10px;padding:16px;font-weight:800;font-size:17px}.y{background:#eea320;color:#111}.r{background:#dd3545;color:#fff}
+.box{max-width:620px;margin:14px auto}.box .c{margin-top:10px}.box label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}.box input[type=number]{width:120px}
+</style>
+<script>
+const R={name:'برغر بريسكت',yield:32,ing:[['لحم بريسكت',6500],['ملح بحري ناعم',60],['فلفل أسود مطحون',21]],steps:['افحص اللحم عند الاستلام: حرارة القلب 0–4°م، وارفض ما فوق 5°م','افرم مرة واحدة بالقرص الخشن في وعاء مبرد، وأبقِ اللحم تحت 4°م','أضف الملح والفلفل وقلّب بلطف دون عجن','شكّل الأقراص بوزن متساوٍ','رتّبها في صينية بورق خبز بين الطبقات، 5 طبقات كحد أقصى','غطّ الصينية واكتب الاسم والتاريخ (صالحة يومين) واحفظها بين 0 و2°م','اغسل وعقّم المفرمة والأوعية وسطح العمل']};
+const WHY=['نقص بالإنتاج','نقص بالمواد','تغيير بالوصفة','هدر','تصحيح بالقياس','سبب آخر'];
+const K=()=>D.k||(D.k=[]),mine=()=>K().filter(b=>!br()||b.br===br()),code=b=>'B-'+String(b.id).padStart(6,'0'),ok=()=>mine().filter(b=>b.st==='معتمد');
+let cur=null,mult=1;
+const need=()=>br()?'':'<div class="c box">اختر فرعاً من الأعلى أولاً.</div>';
+const commit=()=>{save();draw()};
+const head=b=>`<div class="c"><b>${R.name}</b><small>${code(b)}، ${b.br}، ${new Date(b.d).toLocaleDateString('en-GB')}</small><strong>${b.qty} قطعة</strong></div>`;
+V['الطبخ']=()=>need()||`<div class="box"><div class="c"><b>${R.name}</b><label>عدد الخلطات<input type="number" min="1" value="${mult}" onchange="mult=Math.max(1,Math.floor(+this.value)||1);draw()"></label><small>الهدف ${R.yield*mult} قطعة</small></div>
+<div class="c">${R.ing.map(([n,g])=>`<div class="q"><span>${n}</span><b>${(g*mult).toLocaleString('en')} غ</b></div>`).join('')}</div>
+<div class="c">${R.steps.map((s,i)=>`<label style="justify-content:start"><input type="checkbox" class="step">${i+1}. ${s}</label>`).join('')}</div>
+<div class="c"><label>الكمية الفعلية (قطعة)<input id="act" type="number" min="0"></label><label>السبب إن كانت أقل<select id="why"><option value="">اختر</option>${WHY.map(w=>`<option>${w}</option>`).join('')}</select></label><button class="p big" onclick="finish()">إكمال المهمة</button><small id="msg"></small></div></div>`;
+function finish(){const a=Math.floor(+$('act').value),t=R.yield*mult,w=$('why').value;
+if([...document.querySelectorAll('.step')].some(x=>!x.checked))return $('msg').textContent='أكمل كل الخطوات أولاً';
+if(!(a>0))return $('msg').textContent='أدخل الكمية الفعلية';
+if(a<t&&!w)return $('msg').textContent='اختر سبب النقص';
+const id=K().reduce((m,b)=>Math.max(m,b.id),0)+1;K().push({id,br:br(),d:Date.now(),target:t,qty:a,made:a,out:0,why:a<t?w:'',st:'مراجعة'});mult=1;pg='الإشراف';commit()}
+V['الإشراف']=()=>`<div class="box">${mine().filter(b=>b.st==='مراجعة').map(b=>`${head(b)}<div class="c">الهدف ${b.target}، الفعلي ${b.made}، الفرق <span class="w">${((b.made-b.target)/b.target*100).toFixed(1)}%</span><small>${b.why}</small><div class="q"><button class="p" onclick="review(${b.id},'معتمد')">اعتماد</button><button onclick="review(${b.id},'مهدر')">إهدار</button></div></div>`).join('')||'<p>لا توجد دفعات بانتظار الاعتماد.</p>'}</div>`;
+function review(id,s){const b=K().find(b=>b.id===id);b.st=s;if(s==='مهدر')b.qty=0;commit()}
+V['باركود']=()=>{const b=mine().find(b=>b.id===cur);
+if(!b)return `<div class="box c"><label>الرمز B-<input id="cd" type="number" inputmode="numeric"></label><button class="p big" onclick="find()">ابحث عن الحاوية</button><small id="msg">الأرقام المطبوعة على الملصق</small></div>`;
+const old=ok().find(x=>x.br===b.br&&x.d<b.d&&x.qty>0&&x.out>0);
+return `<div class="box"><button onclick="cur=null;draw()">رجوع</button>${head(b)}${old?`<div class="c w">هناك حاوية أقدم مفتوحة: ${code(old)}، استعملها أولاً.</div>`:''}<div class="c"><label>الكمية<input id="n" type="number" min="1" value="${b.qty||b.out}"></label><button class="p big" onclick="act(1)">اسحب</button><button class="big y" onclick="act(-1)">أرجع</button><button class="big r" onclick="act(0)" ${b.qty?'':'disabled'}>أتلفها</button><small id="msg"></small></div></div>`};
+function find(){const b=ok().find(b=>b.id===+$('cd').value);if(!b)return $('msg').textContent='لا توجد حاوية معتمدة بهذا الرمز';cur=b.id;draw()}
+function act(k){const b=K().find(b=>b.id===cur),n=Math.floor(+$('n').value);
+if(!k){if(!confirm('إتلاف كل المتبقي؟'))return;b.qty=0}else{if(!(n>0)||n>(k>0?b.qty:b.out))return $('msg').textContent='أقصى كمية: '+(k>0?b.qty:b.out);b.qty-=n*k;b.out+=n*k;(b.log||(b.log=[])).push({d:Date.now(),q:n*k})}commit()}
+V['الجرد']=()=>`<div class="box">${ok().map(b=>`${head(b)}<div class="c"><label>المعدود فعلياً<input type="number" min="0" id="c${b.id}"></label><button onclick="count(${b.id})">حفظ الجرد</button>${b.diff!=null?`<small>آخر فرق: ${b.diff}</small>`:''}</div>`).join('')||'<p>لا توجد حاويات للجرد.</p>'}</div>`;
+function count(id){const e=$('c'+id),n=Math.floor(+e.value);if(e.value===''||n<0)return;const b=K().find(b=>b.id===id);b.diff=n-b.qty;b.qty=n;commit()}
+V['التحويلات']=()=>`<div class="box">${ok().filter(b=>b.qty>0).map(b=>`${head(b)}<button class="p big" onclick="transfer(${b.id})">تحويل إلى ${other(b.br)}</button>`).join('')||'<p>لا توجد حاويات للتحويل.</p>'}${table(['من','إلى','الرمز','الكمية'],(D.t||[]).filter(t=>!br()||t.a===br()||t.b===br()).reverse().map(t=>[t.a,t.b,t.c,t.q]))}</div>`;
+const other=x=>[...$('br').options].map(o=>o.value).find(v=>v&&v!==x);
+function transfer(id){const b=K().find(b=>b.id===id),to=other(b.br);if(!confirm('تحويل '+code(b)+' إلى '+to+'؟'))return;(D.t||(D.t=[])).push({a:b.br,b:to,c:code(b),q:b.qty});b.br=to;commit()}
+const oldAsk=ask;ask=function(){const t=$('ask').value;if(!/برغر|بريسكت|burger|brisket/i.test(t))return oldAsk();
+const u=mine().flatMap(b=>b.log||[]).filter(l=>l.d>Date.now()-2592e6).reduce((a,l)=>a+l.q,0);chat.push('استهلاك '+R.name,`صافي السحب خلال 30 يوماً: ${u} قطعة.`);draw()};
+P.splice(1,0,'الطبخ','الإشراف','باركود','الجرد','التحويلات');
+const tb=document.createElement('button');tb.textContent='☾';tb.setAttribute('aria-label','الوضع الليلي');tb.onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';try{localStorage.theme=r.dataset.theme}catch(e){}};document.querySelector('header').append(tb);
+try{document.documentElement.dataset.theme=localStorage.theme||''}catch(e){}
+draw();
+</script>
+</body>
+</html>

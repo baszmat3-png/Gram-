@@ -4,6 +4,7 @@ let db={v:0,data:null};
 if(fs.existsSync(FILE))db=JSON.parse(fs.readFileSync(FILE,'utf8'));
 const send=(res,code,body,type='application/json')=>{res.writeHead(code,{'Content-Type':type+'; charset=utf-8'});res.end(body)};
 http.createServer((req,res)=>{
+  if(req.method==='GET'&&req.url.split('?')[0]==='/')return send(res,200,fs.readFileSync(path.join(__dirname,'public/landing.html')),'text/html');
   if(PASS&&req.headers.authorization!=='Basic '+Buffer.from('admin:'+PASS).toString('base64')){res.writeHead(401,{'WWW-Authenticate':'Basic'});return res.end()}
   if(req.url==='/api/data'){
     if(req.method==='GET')return send(res,200,JSON.stringify(db));

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سُفرة — إدارة مخزن المطعم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#14234a,#080a10 65%);color:#f2f0ea;font:16px/1.7 Tajawal,system-ui,sans-serif;text-align:center;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #222a3a}
+header b{font-size:28px;font-weight:800;color:#7ea0ff}
+a{background:#2457e6;color:#fff;text-decoration:none;border-radius:10px;padding:10px 24px;font-weight:800}
+h1{font-size:clamp(30px,7vw,58px);font-weight:800;line-height:1.35;margin:36px 16px 8px;animation:up .8s both}
+p{color:#aab2c3;margin:0 20px;animation:up .8s .2s both}
+main{flex:1}svg{width:100%;max-width:900px;display:block;margin:10px auto;animation:up 1s .4s both}
+.big{display:inline-block;margin:6px 0 30px;padding:14px 48px;font-size:18px}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><b>سُفرة</b><a href="/app">دخول</a></header>
+<main>
+<h1>من المخزن إلى المائدة</h1>
+<p>المشتريات والمخزون والمطبخ في نظام واحد لمطعمك.</p>
+<svg id="s" viewBox="-100 0 750 450" role="img" aria-label="رسم متحرك لمطعم: مخزن ومطبخ وصالة"></svg>
+<a class="big" href="/app">دخول النظام</a>
+</main>
+<script>
+const s=document.getElementById('s'),P=(x,y,z=0)=>[180+(x-y)*34.6,60+(x+y)*20-z*40];
+const add=(tag,a,to=s)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);to.append(e);return e};
+const face=(p,fill,to)=>add('polygon',{points:p.map(v=>P(...v)).join(' '),fill},to);
+function box(x,y,w,d,h,[top,left,right],to){
+face([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]],left,to);
+face([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]],right,to);
+face([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]],top,to)}
+const wood=['#c9955a','#8d6236','#a97844'],steel=['#cfd6e2','#7b8496','#9aa3b5'],crate=['#e0b05a','#9c7430','#bd9040'],wall=['#eef0f4','#aab1c0','#c5cbd8'];
+face([[0,0],[4,0],[4,6],[0,6]],'#39404f');face([[4,0],[8,0],[8,6],[4,6]],'#56607a');face([[8,0],[13,0],[13,6],[8,6]],'#7a5233');
+box(0,-.15,13,.15,1.2,wall);box(-.15,0,.15,6,1.2,wall);
+for(const x of[.4,1.6,2.8])for(const y of[.4,2,3.6])box(x,y,.8,.8,y<1?1:.6,crate);
+for(const x of[4.4,5.6,6.8])box(x,.3,1,.8,.8,steel);
+box(4.8,2.6,2.4,1,.7,steel);
+for(const x of[8.8,10.4,12])for(const y of[1,2.8,4.6])box(x-.4,y-.4,.8,.8,.45,wood);
+// المتحركون: [من, إلى, المدة بالثواني, اللون]
+const movers=[[[.5,5.2],[3.6,5.2],6,'#f2b632'],[[4.5,1.8],[7.5,1.8],4,'#fff'],[[7.6,4],[4.4,4],5,'#fff'],[[7,1.9],[11.2,1.9],5,'#3d7bff'],[[8.4,3.7],[12.5,3.7],7,'#3d7bff']].map(([a,b,t,c])=>{const g=add('g');box(-.18,-.18,.36,.36,.55,[c,c,c],g);const[x,y]=P(0,0,.8);add('circle',{cx:x,cy:y,r:7,fill:'#f0c29a'},g);return{g,a,b,t}});
+const truck=add('g');box(0,6.9,1.6,.9,.9,['#f4f6fa','#b9c0cf','#d5dae5'],truck);box(1.6,6.9,.6,.9,.6,['#4d7cff','#2a4fb5','#3562d6'],truck);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(ms){const t=still?2:ms/1000,o=P(0,0);
+for(const m of movers){const k=(1-Math.cos(t/m.t*2*Math.PI))/2,p=P(m.a[0]+(m.b[0]-m.a[0])*k,m.a[1]+(m.b[1]-m.a[1])*k);m.g.setAttribute('transform',`translate(${p[0]-o[0]} ${p[1]-o[1]})`)}
+const x=(t*1.6)%11-1,p=P(x,0);truck.setAttribute('transform',`translate(${p[0]-o[0]} ${p[1]-o[1]})`);truck.style.opacity=Math.max(0,Math.min(1,x+1,10-x));
+if(!still)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

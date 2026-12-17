@@ -211,5 +211,13 @@ function seed() {
   });
 }
 seed();
+// If GRAM_SEED_PASSWORD is set/changed after first seed, re-apply it to the three seed accounts.
+(() => {
+  const pw = process.env.GRAM_SEED_PASSWORD; if (!pw) return;
+  const mark = crypto.createHash('sha256').update('gram-pw:' + pw).digest('hex');
+  if (get('seed_pw_mark') === mark) return;
+  for (const u of ['hana', 'manager', 'chef']) db.prepare('update users set pass=? where username=?').run(hashPass(pw), u);
+  set('seed_pw_mark', mark);
+})();
 
 module.exports = { db, get, set, tx, nextCode, hashPass, checkPass, parsePack, now, DAY, UPLOADS, GDIR };

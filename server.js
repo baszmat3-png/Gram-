@@ -3,10 +3,10 @@ const FILE=path.join(process.env.DATA_DIR||__dirname,'data.json'),PASS=process.e
 let db={v:0,data:null};
 if(fs.existsSync(FILE))db=JSON.parse(fs.readFileSync(FILE,'utf8'));
 const send=(res,code,body,type='application/json')=>{res.writeHead(code,{'Content-Type':type+'; charset=utf-8'});res.end(body)};
-http.createServer((req,res)=>{
+const gram=require('./gram/api');
+http.createServer(async(req,res)=>{
+  if(await gram.handle(req,res))return;
   if(req.method==='GET'&&req.url.split('?')[0]==='/')return send(res,200,fs.readFileSync(path.join(__dirname,'public/landing.html')),'text/html');
-  if(req.method==='GET'&&req.url.split('?')[0]==='/gram')return send(res,200,fs.readFileSync(path.join(__dirname,'public/gram.html')),'text/html');
-  {const u=req.url.split('?')[0].replace(/\/$/,'');const pg={'/gram/admin':'gram-admin.html','/gram/ops':'gram-ops.html'}[u];if(req.method==='GET'&&pg)return send(res,200,fs.readFileSync(path.join(__dirname,'public/'+pg)),'text/html');}
   if(PASS&&req.headers.authorization!=='Basic '+Buffer.from('admin:'+PASS).toString('base64')){res.writeHead(401,{'WWW-Authenticate':'Basic'});return res.end()}
   if(req.url==='/api/data'){
     if(req.method==='GET')return send(res,200,JSON.stringify(db));

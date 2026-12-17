@@ -88,3 +88,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 .g2,.g3{display:grid;gap:0 16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}h3.sec{margin:26px 0 12px;padding-top:14px;border-top:1px solid var(--line)}.irow select,.irow input{min-width:0}
 @media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
 td.ltr,th.ltr{display:table-cell}td.ltr{text-align:left}
+html,body{overflow-x:hidden;max-width:100%}#mshell{width:100%;overflow-x:hidden}
+.mtop{flex-wrap:nowrap;min-width:0;gap:6px}.mtop .bn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.mtop i.g{width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none}.mtop .ib{width:38px;height:38px;border:1px solid var(--line);flex:none}.mtop .tag{flex:none}
+.mtabs{left:0;right:0;transform:none;margin:0 auto;width:100%;max-width:720px}.mtabs a{flex:1 0 70px}
+.fab{inset-inline-start:16px}
+@media(max-width:480px){#content.m{padding:12px 12px 96px}.phead h1{font-size:20px}.big{font-size:26px}.qbig{width:140px;font-size:28px}.amt{width:92px}.task b,.rowcard b{font-size:15px}.stickybar{bottom:70px}
+ .tbw{margin-inline:-2px}th,td{padding:9px 8px}.ings .ing .grow{font-size:14px}.rgrid{gap:10px}.modal{border-radius:16px 16px 0 0;align-self:end;max-height:94vh}.overlay{align-items:end}}

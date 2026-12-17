@@ -106,7 +106,7 @@
     }
     if (mobile) {
       const u = G.S.user;
-      $('#mtop').innerHTML = `<button class="ib" data-act="theme">${G.S.dark ? '☀' : '☾'}</button><button class="ib" data-act="lang">${G.S.lang === 'en' ? 'ع' : 'EN'}</button>${u.role !== 'staff' ? `<button class="pill ghost" data-act="open-d">⌂ ${t('لوحة الإدارة', 'Dashboard')}</button>` : `<button class="ib" data-act="logout">⏻</button>`}<div class="co"><span class="tag">${t('تطوير', 'DEV')}</span><span class="tag">⚗ ${t('اختبار', 'TEST')}</span><b>${esc(G.branchName(G.br() || 1))}</b><i class="g">G</i></div>`;
+      $('#mtop').innerHTML = `<i class="g">G</i><b class="bn">${esc(G.branchName(G.br() || 1).replace(/^Tannour & Thyme\s*/, ""))}</b><span class="tag" title="TEST">${t('اختبار', 'TEST')}</span><span class="sp"></span>${u.role !== 'staff' ? `<button class="ib" data-act="open-d" aria-label="dashboard">⌂</button>` : ''}<button class="ib" data-act="lang">${G.S.lang === 'en' ? 'ع' : 'EN'}</button><button class="ib" data-act="theme">${G.S.dark ? '☀' : '☾'}</button><button class="ib" data-act="logout" aria-label="logout">⏻</button>`;
       const at = MTABS();
       $('#mtabs').innerHTML = at.map((x) => `<a href="#/${x[0] === 'cook' ? 'cook' : x[0]}" class="${on(path, x[3]) ? 'on' : ''}"><span>${x[2]}</span>${x[1]}${x[0] === 'review' && G.S.sum.review ? `<em>${G.S.sum.review}</em>` : ''}</a>`).join('');
       $('#mtabs .on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
